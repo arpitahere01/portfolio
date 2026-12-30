@@ -1,0 +1,56 @@
+[
+  {
+    "title": "Roots and Riddles",
+    "kind": "Hackathon",
+    "categories": ["web"],
+    "tools": [],
+    "points": [
+      "Contributed to the frontend of a gamified web app that introduces Bhaktapur's cultural attractions.",
+      "Work included a login interface and an interactive puzzle grid."
+    ],
+    "link": ""
+  },
+  {
+    "title": "Nepali Handwritten Word Digitization",
+    "kind": "Minor project",
+    "categories": ["web", "ai"],
+    "tools": ["TrOCR"],
+    "points": [
+      "Contributed to frontend development for a project that recognizes handwritten Nepali words.",
+      "Helped curate the dataset and train the TrOCR-based transformer model."
+    ],
+    "link": ""
+  },
+  {
+    "title": "Cashflow Minimizer",
+    "kind": "Individual DSA project",
+    "categories": ["python"],
+    "tools": ["Python", "Tkinter"],
+    "points": [
+      "Developed a desktop application that minimizes the settlements needed within a group, based on each person's balance and compatible payment modes.",
+      "Added transaction entry and CSV export."
+    ],
+    "link": ""
+  },
+  {
+    "title": "Bullet Rush",
+    "kind": "Group computer graphics project",
+    "categories": ["python"],
+    "tools": ["Python", "Pygame", "PyOpenGL"],
+    "points": [
+      "Built a 2D shooter game as part of a group, with player movement, shooting, enemy spawning and collision detection.",
+      "Included score and lives tracking, explosion effects and replay."
+    ],
+    "link": ""
+  },
+  {
+    "title": "Stable Diffusion with Character LoRA and ControlNet",
+    "kind": "Major project, ongoing",
+    "categories": ["ai"],
+    "tools": ["Stable Diffusion", "LoRA", "ControlNet"],
+    "points": [
+      "Collaborating on an image-generation project that explores character-specific LoRA fine-tuning and ControlNet."
+    ],
+    "link": ""
+  }
+]

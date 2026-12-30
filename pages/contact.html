@@ -1,0 +1,23 @@
+<h1>Contact</h1>
+<p>Any queries? Your question goes straight to my email, and I'll reply to the address you give.</p>
+<div class="contact">
+  <form id="ask-form">
+    <label for="name">Your name</label>
+    <input id="name" name="name" autocomplete="name" maxlength="80" required>
+    <label for="email">Your email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+    <label for="question">Your question</label>
+    <textarea id="question" name="question" rows="5" maxlength="2000" required></textarea>
+    <input type="hidden" name="_subject" value="New question from rimalarpita.com.np">
+    <!-- Hidden trap: people leave it empty, spam robots fill it in -->
+    <input class="trap" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="button" type="submit" id="send">Send question</button>
+    <p id="form-message" role="status"></p>
+  </form>
+  <ul class="links">
+    <li><a href="mailto:rimalarpita19@gmail.com">rimalarpita19@gmail.com</a></li>
+    <li><a href="https://www.linkedin.com/in/arpita-rimal-024bb333a">LinkedIn</a></li>
+    <li><a href="https://github.com/arpitahere01">GitHub</a></li>
+    <li><a href="https://www.instagram.com/ink_andincidents/">My poems on Instagram</a></li>
+  </ul>
+</div>

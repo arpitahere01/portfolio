@@ -1,0 +1,6 @@
+[
+  { "group": "Learning now", "note": "I'm learning this now.", "items": ["HTML", "CSS"] },
+  { "group": "Fundamentals", "note": "I know the fundamentals.", "items": ["JavaScript", "TypeScript", "React", "Node.js", "Express.js", "MySQL", "SQL", "C", "C++", "Python"] },
+  { "group": "Used in projects", "note": "I've used this in a project.", "items": ["Tkinter", "Pygame", "PyOpenGL", "PyTorch", "Hugging Face Transformers", "TrOCR", "Stable Diffusion", "LoRA", "ControlNet"] },
+  { "group": "Tools", "note": "A tool I use.", "items": ["Git", "GitHub", "VS Code"] }
+]
