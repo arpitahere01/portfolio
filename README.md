@@ -88,5 +88,7 @@ Likely questions:
 - *Why is there no server code of mine?* A browser can't send email itself, so the form posts to a service that does.
 
 ## Add a project link
+updated
+
 
 In `data/projects.json`, put the address between the quotes of `"link": ""`. A "View project" link then appears.
