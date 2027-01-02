@@ -6,7 +6,7 @@ My personal portfolio, made for the Internet and Intranet course at Khwopa Colle
 
 ## What's on it
 
-- **About me**, with my interests: reading, music, writing and watching series
+- **About me**, with my resume and my interests: reading, music, writing and watching series
 - **Education**
 - **Skills**: choose one to see which projects used it
 - **Projects**: filter them and open one for its details, plus my latest GitHub repositories
@@ -17,24 +17,10 @@ My personal portfolio, made for the Internet and Intranet course at Khwopa Colle
 
 HTML, CSS and plain JavaScript, with no framework. It is hosted on GitHub Pages.
 
-## How it uses AJAX
-
-The page never reloads. JavaScript requests each part only when it is needed:
-
-| What | How |
-|---|---|
-| Each section, as you scroll to it | `fetch()` GET, HTML files in `pages/` |
-| Skills | `XMLHttpRequest` GET, `data/skills.json` |
-| Projects | `fetch()` GET, `data/projects.json` |
-| Latest repositories | `fetch()` GET, GitHub REST API |
-| Query form | `fetch()` POST, sent to my email through FormSubmit |
-
-To watch it happen, open the browser's developer tools (F12), choose **Network** and **Fetch/XHR**, then scroll down the page.
-
 ## Files
 
 ```
-index.html    First screen, menu and empty sections
+index.html    First screen, menu and section placeholders
 pages/        Content of each section
 data/         Skills and projects as JSON
 js/main.js    All the JavaScript
@@ -45,7 +31,7 @@ files/        Resume
 
 ## Run it locally
 
-AJAX does not work when `index.html` is opened by double-clicking, so use a local server:
+Opening `index.html` by double-clicking does not work, so use a local server:
 
 ```
 git clone https://github.com/arpitahere01/portfolio.git
