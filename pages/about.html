@@ -1,16 +1,42 @@
-<div class="about">
-  <div>
-    <h1>Arpita Rimal</h1>
-    <p class="lead">Computer Engineering student in Lalitpur, Nepal, focused on frontend development.</p>
-    <h2>About me</h2>
-    <p>I'm in my 8th semester at Khwopa College of Engineering (Tribhuvan University). I have hands-on experience in Python programming, frontend development and collaborative software projects, including data structures and algorithms, computer graphics and handwritten Nepali word recognition.</p>
-    <p>I also host college events, and I enjoy communication, public speaking and teamwork.</p>
-    <h2>Interests</h2>
-    <p>I'm interested in reading books, music and writing poems. I post my poems on Instagram at <a href="https://www.instagram.com/ink_andincidents/">@ink_andincidents</a>.</p>
-    <div class="buttons">
-      <a class="button" href="#projects">See my projects</a>
-      <a class="button plain" href="#contact">Ask me a question</a>
-    </div>
+<h2>About me</h2>
+<div class="story">
+  <p>“Go with the flow” — something I've grown up listening to and, ironically, something I find myself following as I shape myself into an adult.</p>
+  <p>I've learned that not everything needs to be figured out beforehand. Sometimes, the best experiences come from exploring, experimenting, and stepping outside your comfort zone.</p>
+  <p>As a Computer Engineering student, I've found myself exploring different areas of technology, working on projects, discovering new interests, and learning a little more with every experience.</p>
+  <p>I'm still figuring things out, embracing new opportunities, and enjoying the process of becoming who I'm meant to be.</p>
+  <p>After all, I'm just going with the flow.</p>
+</div>
+<h3>Interests</h3>
+<!-- showInterest() in js/main.js shows the matching text below on hover, tap or Tab key -->
+<div class="tiles" id="tiles">
+  <button type="button" class="tile reading" aria-label="Reading" data-text="reading-text" aria-expanded="false" aria-controls="reading-text">📖</button>
+  <button type="button" class="tile music" aria-label="Music" data-text="music-text" aria-expanded="false" aria-controls="music-text">🎧</button>
+  <button type="button" class="tile writing" aria-label="Writing" data-text="writing-text" aria-expanded="false" aria-controls="writing-text">✍️</button>
+  <button type="button" class="tile series" aria-label="Watching Series" data-text="series-text" aria-expanded="false" aria-controls="series-text">🎬</button>
+</div>
+<div class="interest-text">
+  <p id="interest-hint">Point at an icon, or tap it, to read more.</p>
+  <div id="reading-text" hidden>
+    <h4>Reading</h4>
+    <p>A little bit of everything, from mystery and thrillers to rom-coms. I do have a soft spot for stories that leave me thinking long after I've turned the last page.</p>
+    <h5>Recent reads</h5>
+    <ul>
+      <li>My Heart and Other Black Holes</li>
+      <li>You Are But Dust</li>
+      <li>Not Quite Dead Yet</li>
+      <li>The Silent Patient</li>
+    </ul>
   </div>
-  <img src="img/arpita.jpg" width="800" height="1000" alt="Arpita Rimal in a blue sweater">
+  <div id="music-text" hidden>
+    <h4>Music</h4>
+    <p>My music taste is ever-changing. I don't particularly stick to genres; it mostly depends on the mood.</p>
+  </div>
+  <div id="writing-text" hidden>
+    <h4>Writing</h4>
+    <p>I enjoy putting thoughts into words, especially through poetry. I share some of my writings on Instagram at <a href="https://www.instagram.com/inkand_incidents/">@inkand_incidents</a>.</p>
+  </div>
+  <div id="series-text" hidden>
+    <h4>Watching Series</h4>
+    <p>K-dramas, crime mysteries, detective fiction, psychological thrillers and romance.</p>
+  </div>
 </div>

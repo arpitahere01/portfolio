@@ -8,34 +8,55 @@
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <aside class="sidebar">
-    <a class="name" href="#about">Arpita Rimal</a>
-    <!-- Each link opens a file from the pages folder: see openPage() in js/main.js -->
+  <header class="topbar">
+    <button type="button" class="menu-button" id="menu-button" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="name" id="top-name" href="#home" hidden>Arpita Rimal</a>
+  </header>
+
+  <!-- The menu slides in when the three lines are clicked -->
+  <dialog class="menu-box" id="menu-box" aria-label="Menu">
+    <button type="button" class="close" data-close>Close</button>
+    <!-- Each link scrolls to one section -->
     <nav id="menu" aria-label="Main">
       <a href="#about">About</a>
       <a href="#education">Education</a>
-      <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
       <a href="#projects">Projects</a>
+      <a href="#beyond-study">Beyond study</a>
       <a href="#contact">Contact</a>
     </nav>
     <button type="button" class="log-button" id="log-button">AJAX requests: <span id="log-count">0</span></button>
-  </aside>
+  </dialog>
 
   <main>
-    <div id="page"><noscript>Please turn on JavaScript to see this portfolio, or email rimalarpita19@gmail.com.</noscript></div>
-    <a class="next" id="next" href="#education" hidden></a>
+    <section class="home" id="home">
+      <div class="portrait"><img src="img/arpita.jpg" width="800" height="1000" alt="Arpita Rimal in a blue sweater"></div>
+      <h1>Hi, I'm Arpita Rimal.</h1>
+      <p class="bio">Curious mind. Creative thinker. Always learning.</p>
+      <a class="button resume" href="files/Arpita-Rimal-Resume.pdf" target="_blank" rel="noopener">View my resume</a>
+      <noscript>Please turn on JavaScript to see the rest, or email rimalarpita19@gmail.com.</noscript>
+    </section>
+
+    <!-- Empty at first. loadSection() in js/main.js fills each one from the
+         file with the same name in the pages folder, as the visitor scrolls. -->
+    <section class="waiting" id="about" data-title="About" aria-label="About"></section>
+    <section class="waiting" id="education" data-title="Education" aria-label="Education"></section>
+    <section class="waiting" id="skills" data-title="Skills" aria-label="Skills"></section>
+    <section class="waiting" id="projects" data-title="Projects" aria-label="Projects"></section>
+    <section class="waiting" id="beyond-study" data-title="Beyond study" aria-label="Beyond study"></section>
+    <section class="waiting" id="contact" data-title="Contact" aria-label="Contact"></section>
   </main>
 
   <!-- Opens when a project is clicked. Filled by showProject() -->
   <dialog id="project-box" aria-labelledby="project-title">
     <h2 id="project-title"></h2>
-    <p class="detail" id="project-kind"></p>
     <div id="project-body"></div>
     <div class="buttons">
       <button type="button" class="button" id="next-project">Next project</button>
@@ -46,7 +67,7 @@
   <!-- Every AJAX request adds a row here: see logRequest() -->
   <dialog id="log-box" aria-labelledby="log-title">
     <h2 id="log-title" tabindex="-1" autofocus>AJAX requests</h2>
-    <p>This site loads each page, the skills, the projects and my GitHub list by AJAX, and sends questions the same way. The browser never reloads. Newest first:</p>
+    <p>This site loads each section as you scroll to it, the skills, the projects and my GitHub list by AJAX, and sends questions the same way. The browser never reloads. Newest first:</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Request</th><th>Method</th><th>Status</th><th>Time</th></tr></thead>

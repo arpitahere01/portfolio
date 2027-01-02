@@ -1,7 +1,7 @@
 // AJAX = asking the server for data with JavaScript, then changing part of
 // the page, without reloading the whole page.
 //
-//   1. openPage()      GET   pages/about.html, ...  using fetch()
+//   1. loadSection()   GET   pages/about.html, ...  using fetch()
 //   2. loadSkills()    GET   data/skills.json       using XMLHttpRequest
 //   3. loadProjects()  GET   data/projects.json     using fetch()
 //   4. loadRepos()     GET   GitHub's public API    using fetch()
@@ -9,9 +9,9 @@
 
 const MY_EMAIL = "rimalarpita19@gmail.com";
 const GITHUB_USER = "arpitahere01";
-const PAGES = ["about", "education", "experience", "skills", "projects", "contact"];
 
-let currentPage = "";       // the page that is open now
+const sections = [...document.querySelectorAll("main section[data-title]")];
+const loading = {};         // sections that were already requested
 let shownProjects = [];     // the projects left after filtering
 let projectNumber = 0;      // which of them is open in the pop-up box
 
@@ -19,9 +19,6 @@ let projectNumber = 0;      // which of them is open in the pop-up box
 // ---------- Helpers ----------
 
 const get = id => document.getElementById(id);
-
-// "about" becomes "About"
-const titleOf = page => page[0].toUpperCase() + page.slice(1);
 
 // Makes an element with text inside. textContent is safe: anything that
 // arrives from a server is shown as text and never run as HTML.
@@ -62,8 +59,9 @@ function logRequest(label, url, method, status, startTime) {
   get("log-count").textContent = get("ajax-log").children.length;
 }
 
-// Runs fetch(), logs it, and gives back the reply.
-async function request(label, url, options = {}) {
+// Runs fetch(), logs it, and gives back the reply. If the connection drops
+// while loading something, it waits a moment and tries one more time.
+async function request(label, url, options = {}, triesLeft = 1) {
   const startTime = performance.now();
   const method = options.method || "GET";
   let response;
@@ -71,7 +69,9 @@ async function request(label, url, options = {}) {
     response = await fetch(url, options);
   } catch (error) {
     logRequest(label, url, method, 0, startTime);   // no internet, or blocked
-    throw error;
+    if (method !== "GET" || triesLeft === 0) throw error;
+    await new Promise(done => setTimeout(done, 800));
+    return request(label, url, options, triesLeft - 1);
   }
   logRequest(label, url, method, response.status, startTime);
   if (!response.ok) throw new Error("Server answered " + response.status);
@@ -79,54 +79,87 @@ async function request(label, url, options = {}) {
 }
 
 
-// ---------- 1. Pages: each menu link loads one file ----------
+// ---------- 1. Sections: each one loads as the visitor scrolls near it ----------
 
-async function openPage() {
-  // The part of the address after # says which page to open.
-  const wanted = location.hash.slice(1);
-  const page = PAGES.includes(wanted) ? wanted : "about";
-  const firstPage = currentPage === "";
-  currentPage = page;
-
-  document.querySelectorAll("#menu a").forEach(link => {
-    if (link.hash === "#" + page) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
-
-  let html;
-  try {
-    const response = await request(titleOf(page) + " page", "pages/" + page + ".html", { cache: "no-cache" });
-    html = await response.text();
-  } catch (error) {
-    html = "<h1>" + titleOf(page) + "</h1><p>This page could not be loaded. Please check your internet and refresh.</p>";
-  }
-  if (page !== currentPage) return;     // another link was clicked meanwhile
-
-  const area = get("page");
-  area.innerHTML = html;                // safe here: these files are my own
-  area.classList.remove("arrive");
-  void area.offsetWidth;                // makes the browser replay the animation
-  area.classList.add("arrive");
-
-  document.title = page === "about" ? "Arpita Rimal" : titleOf(page) + " | Arpita Rimal";
-  const next = PAGES[(PAGES.indexOf(page) + 1) % PAGES.length];
-  get("next").href = "#" + next;
-  get("next").textContent = "Next: " + titleOf(next);
-  get("next").hidden = false;
-
-  scrollTo(0, 0);
-  if (!firstPage) {                     // tells screen readers the page changed
-    const heading = area.querySelector("h1");
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
-  }
-
-  if (get("skill-list")) loadSkills();
-  if (get("project-list")) { loadProjects(); loadRepos(); }
-  if (get("ask-form")) get("ask-form").addEventListener("submit", sendQuestion);
+// Starts loading a section the first time, and remembers it after that.
+function loadSection(section) {
+  if (!loading[section.id]) loading[section.id] = fillSection(section);
+  return loading[section.id];
 }
 
-addEventListener("hashchange", openPage);
+async function fillSection(section) {
+  try {
+    const response = await request(section.dataset.title + " section", "pages/" + section.id + ".html", { cache: "no-cache" });
+    section.innerHTML = await response.text();    // safe here: these files are my own
+  } catch (error) {
+    section.replaceChildren(
+      make("h2", section.dataset.title),
+      make("p", "This section could not be loaded. Please check your internet and refresh."));
+  }
+  section.classList.remove("waiting");
+
+  if (section.id === "about") setUpTiles();
+  if (section.id === "skills" && get("skill-list")) await loadSkills();
+  if (section.id === "projects" && get("project-list")) await Promise.all([loadProjects(), loadRepos()]);
+  if (get("ask-form") && section.id === "contact") get("ask-form").addEventListener("submit", sendQuestion);
+}
+
+// Runs an action when a section enters an area of the screen. The margin makes
+// that area bigger (loads early) or smaller (waits until it is well in view).
+function watch(margin, action) {
+  const observer = new IntersectionObserver(entries => {
+    entries.filter(entry => entry.isIntersecting).forEach(entry => action(entry.target));
+  }, { rootMargin: margin });
+  sections.forEach(section => observer.observe(section));
+  observer.observe(get("home"));
+}
+
+function startScrolling() {
+  // One screen before a section is reached, load it.
+  watch("0px 0px 100% 0px", section => { if (section.id !== "home") loadSection(section); });
+
+  // When it comes into view, let it slide up.
+  watch("0px 0px -15% 0px", section => section.classList.add("shown"));
+
+  // The section in the middle of the screen is the current one in the menu.
+  watch("-50% 0px -50% 0px", section => {
+    get("top-name").hidden = section.id === "home";    // the first screen shows my name
+    document.querySelectorAll("#menu a").forEach(link => {
+      if (link.hash === "#" + section.id) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  });
+}
+
+// After a menu click: load everything above the section too, so that nothing
+// changes height on the way, and then scroll to it.
+async function goToHash() {
+  const target = sections.find(section => "#" + section.id === location.hash);
+  if (!target) return;
+  await Promise.all(sections.slice(0, sections.indexOf(target) + 1).map(loadSection));
+  await document.fonts.ready;           // the fonts change heights a little too
+  if (location.hash === "#" + target.id) target.scrollIntoView();
+}
+
+addEventListener("hashchange", goToHash);
+
+// The four interests: pointing at, tapping or tabbing to one shows its text.
+function setUpTiles() {
+  if (!get("tiles")) return;            // the section did not load
+  get("tiles").querySelectorAll("button").forEach(tile => {
+    ["mouseenter", "focus", "click"].forEach(eventName => {
+      tile.addEventListener(eventName, () => showInterest(tile));
+    });
+  });
+}
+
+function showInterest(chosen) {
+  get("interest-hint").hidden = true;
+  get("tiles").querySelectorAll("button").forEach(tile => {
+    tile.setAttribute("aria-expanded", String(tile === chosen));
+    get(tile.dataset.text).hidden = tile !== chosen;
+  });
+}
 
 
 // ---------- 2. Skills: XMLHttpRequest, the original way to do AJAX ----------
@@ -134,22 +167,26 @@ addEventListener("hashchange", openPage);
 function loadSkills() {
   const url = "data/skills.json";
   const startTime = performance.now();
-  const xhr = new XMLHttpRequest();
-  xhr.open("GET", url);
-  xhr.setRequestHeader("Cache-Control", "no-cache");
 
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState !== 4) return;   // 4 means the reply has fully arrived
-    logRequest("Skills", url, "GET", xhr.status, startTime);
-    if (!get("skill-list")) return;     // the visitor already left this page
-    if (xhr.status !== 200) {
-      get("skill-note").textContent = "The skills could not be loaded. Please refresh the page.";
-      return;
-    }
-    showSkills(JSON.parse(xhr.responseText));
-  };
+  // The Promise lets goToHash() wait until the skills are on the page.
+  return new Promise(done => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", url);
+    xhr.setRequestHeader("Cache-Control", "no-cache");
 
-  xhr.send();
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;   // 4 means the reply has fully arrived
+      logRequest("Skills", url, "GET", xhr.status, startTime);
+      if (xhr.status === 200) {
+        showSkills(JSON.parse(xhr.responseText));
+      } else {
+        get("skill-note").textContent = "The skills could not be loaded. Please refresh the page.";
+      }
+      done();
+    };
+
+    xhr.send();
+  });
 }
 
 function showSkills(groups) {
@@ -166,7 +203,7 @@ function showSkills(groups) {
       });
       buttons.append(button);
     });
-    list.append(make("h2", group.group), buttons);
+    list.append(make("h3", group.group), buttons);
   });
   list.querySelector("button").click();   // start with the first skill chosen
 }
@@ -195,12 +232,9 @@ async function loadProjects() {
     const response = await request("Projects", "data/projects.json", { cache: "no-cache" });
     projects = await response.json();
   } catch (error) {
-    if (get("project-list")) {
-      get("project-list").replaceChildren(make("p", "The projects could not be loaded. Please refresh the page."));
-    }
+    get("project-list").replaceChildren(make("p", "The projects could not be loaded. Please refresh the page."));
     return;
   }
-  if (!get("project-list")) return;       // the visitor already left this page
 
   showCards(projects);
   get("filters").addEventListener("click", event => {
@@ -218,7 +252,6 @@ function showCards(projects) {
     card.type = "button";
     card.append(
       make("strong", project.title),
-      make("span", project.kind, "detail"),
       make("span", "View details", "more")
     );
     card.addEventListener("click", () => {
@@ -234,13 +267,12 @@ function showProject(number) {
   projectNumber = number;
   const project = shownProjects[number];
   get("project-title").textContent = project.title;
-  get("project-kind").textContent = project.kind;
   get("project-body").replaceChildren(makeList(project.points));
   if (project.tools.length) {
     get("project-body").append(make("p", "Built with " + project.tools.join(", ")));
   }
   if (project.link) {
-    const link = make("a", "View project");
+    const link = make("a", "See it on GitHub");
     link.href = project.link;
     get("project-body").append(link);
   }
@@ -255,17 +287,13 @@ get("next-project").addEventListener("click", () => {
 // ---------- 4. GitHub repositories: live data from another server ----------
 
 async function loadRepos() {
-  const profile = make("a", "See my GitHub profile");
-  profile.href = "https://github.com/" + GITHUB_USER;
-  const lastItem = make("li");
-  lastItem.append(profile);
   let items = [];
-
   try {
     const response = await request("GitHub repositories",
       "https://api.github.com/users/" + GITHUB_USER + "/repos?sort=pushed&per_page=20");
     const repos = await response.json();
-    items = repos.filter(repo => !repo.fork).slice(0, 3).map(repo => {
+    // "project" is Roots and Riddles, which already has its own line in the list.
+    items = repos.filter(repo => !repo.fork && repo.name !== "project").slice(0, 3).map(repo => {
       const item = make("li");
       const link = make("a", repo.name);
       link.href = repo.html_url;
@@ -274,9 +302,9 @@ async function loadRepos() {
       return item;
     });
   } catch (error) {
-    // GitHub did not answer, so only the profile link is shown.
+    // GitHub did not answer, so the list shows only its two fixed lines.
   }
-  if (get("repo-list")) get("repo-list").replaceChildren(...items, lastItem);
+  get("repo-loading").replaceWith(...items);
 }
 
 
@@ -316,7 +344,16 @@ async function sendQuestion(event) {
 
 // ---------- Pop-up boxes ----------
 
-get("log-button").addEventListener("click", () => get("log-box").showModal());
+get("menu-button").addEventListener("click", () => get("menu-box").showModal());
+
+get("menu").addEventListener("click", event => {
+  if (event.target.hash) get("menu-box").close();   // a heading was chosen
+});
+
+get("log-button").addEventListener("click", () => {
+  get("menu-box").close();
+  get("log-box").showModal();
+});
 
 get("clear-log").addEventListener("click", () => {
   get("ajax-log").replaceChildren();
@@ -333,4 +370,5 @@ document.querySelectorAll("dialog").forEach(box => {
 
 // ---------- Start ----------
 
-openPage();
+startScrolling();
+goToHash();

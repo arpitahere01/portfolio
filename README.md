@@ -4,16 +4,17 @@ Plain HTML, CSS and JavaScript. No framework and no build step.
 
 | File | What it does |
 |---|---|
-| `index.html` | The frame: menu, empty page area and pop-up boxes |
-| `pages/` | One small file for each menu heading. Edit these to change the text |
+| `index.html` | The first screen, the menu, the empty sections and the pop-up boxes |
+| `pages/` | One small file for each section. Edit these to change the text |
 | `data/projects.json`, `data/skills.json` | The projects and skills |
 | `js/main.js` | All the AJAX code |
+| `files/` | Your resume. To update it, upload a new PDF with the same name |
 | `css/style.css` | Colours and layout |
-| `img/` | Your two photos and the small icon on the browser tab |
+| `img/` | Your two photos and the browser tab icon |
 
 ## See it on your computer
 
-Opening `index.html` by double-clicking will not load the pages, because browsers block AJAX on `file://` pages. In VS Code, install the **Live Server** extension, right-click `index.html` and choose **Open with Live Server**.
+Opening `index.html` by double-clicking will not load the sections, because browsers block AJAX on `file://` pages. In VS Code, install the **Live Server** extension, right-click `index.html` and choose **Open with Live Server**.
 
 ## Put it online
 
@@ -21,7 +22,7 @@ Do Part A today. Start Part B the same day, because changing the domain involves
 
 ### Part A: get the site online with GitHub Pages (free)
 
-1. Right-click the zip and choose **Extract All**. Open the extracted folder until you can see `index.html`, `pages`, `css`, `js`, `data` and `img`.
+1. Right-click the zip and choose **Extract All**. Open the extracted folder until you can see `index.html`, `pages`, `css`, `js`, `data`, `files` and `img`.
 2. Log in at github.com as `arpitahere01`. Click **+** at the top right, then **New repository**.
 3. Name it `portfolio`, choose **Public**, and click **Create repository**.
 4. On the next page click **uploading an existing file**. Select everything inside the extracted folder (Ctrl+A) and drag it into the browser. Wait for the files to finish, then click **Commit changes**.
@@ -72,23 +73,30 @@ Open the file in your GitHub repository, click the pencil, edit, and click **Com
 
 AJAX means JavaScript asks a server for data in the background and updates part of the page, without a full reload.
 
-1. **Pages.** Clicking a menu heading changes the part of the address after `#`. The `hashchange` event runs `openPage()`, which uses `fetch()` to GET one file from `pages/` and puts it in the page area. The menu never reloads.
+1. **Sections.** `index.html` holds only the first screen and six empty sections. An `IntersectionObserver` notices when the visitor scrolls near a section, and `loadSection()` uses `fetch()` to GET its file from `pages/` and put it in place. Choosing a heading in the menu loads the sections up to that one, then scrolls to it.
 2. **Skills** use `XMLHttpRequest`, the original AJAX object. `readyState` 4 means the reply is complete, and `status` 200 means it worked.
 3. **Projects** use `fetch()` to GET a JSON file.
 4. **GitHub repositories** come live from another server, GitHub's public API.
 5. **The question form** uses `fetch()` with POST. `event.preventDefault()` stops the normal reload.
 
-To demonstrate it, click through the menu and watch the **AJAX requests** number go up. Click that button to see every request with its method, status and time. You can also press F12, open **Network** and choose **Fetch/XHR** to see the same requests in the browser.
+To demonstrate it:
+
+1. Refresh the page and stay at the top. Open the menu (the three lines) and click **AJAX requests** at the bottom. Only the first one or two sections have been requested.
+2. Close it, scroll to the end of the page, and open the list again. It now shows the other sections, the skills, the projects and GitHub, and the browser never reloaded.
+3. Choose a different skill or send a question, and another row appears.
+
+You can also press F12, open **Network** and choose **Fetch/XHR** to see the same requests in the browser.
 
 Likely questions:
 
 - *Why JSON and not XML?* JSON is shorter and JavaScript reads it directly. The X in AJAX is historical.
 - *What does asynchronous mean?* The visitor can keep using the page while it waits for the reply.
-- *Why `innerHTML` for pages but `textContent` for data?* The page files are my own HTML. Data is shown as plain text, so it can't run as code.
+- *Why load sections while scrolling?* The first screen opens faster, because the rest is requested only when it is needed.
+- *Why `innerHTML` for sections but `textContent` for data?* The page files are my own HTML. Data is shown as plain text, so it can't run as code.
 - *Why is there no server code of mine?* A browser can't send email itself, so the form posts to a service that does.
 
 ## Add a project link
+
+In `data/projects.json`, put the address between the quotes of `"link": ""`. A "See it on GitHub" link then appears.
+
 updated
-
-
-In `data/projects.json`, put the address between the quotes of `"link": ""`. A "View project" link then appears.
