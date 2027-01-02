@@ -43,37 +43,17 @@ function press(group, clicked) {
   });
 }
 
-// Adds one row to the "AJAX requests" box.
-function logRequest(label, url, method, status, startTime) {
-  const row = make("tr");
-  const what = make("td", label);
-  what.append(make("small", url));
-  const worked = status >= 200 && status < 300;
-  row.append(
-    what,
-    make("td", method),
-    make("td", status ? String(status) : "No reply", worked ? "ok" : "bad"),
-    make("td", Math.round(performance.now() - startTime) + " ms")
-  );
-  get("ajax-log").prepend(row);
-  get("log-count").textContent = get("ajax-log").children.length;
-}
-
-// Runs fetch(), logs it, and gives back the reply. If the connection drops
-// while loading something, it waits a moment and tries one more time.
-async function request(label, url, options = {}, triesLeft = 1) {
-  const startTime = performance.now();
-  const method = options.method || "GET";
+// Runs fetch() and gives back the reply. If the connection drops while
+// loading something, it waits a moment and tries one more time.
+async function request(url, options = {}, triesLeft = 1) {
   let response;
   try {
     response = await fetch(url, options);
-  } catch (error) {
-    logRequest(label, url, method, 0, startTime);   // no internet, or blocked
-    if (method !== "GET" || triesLeft === 0) throw error;
+  } catch (error) {                     // no internet, or blocked
+    if (options.method === "POST" || triesLeft === 0) throw error;
     await new Promise(done => setTimeout(done, 800));
-    return request(label, url, options, triesLeft - 1);
+    return request(url, options, triesLeft - 1);
   }
-  logRequest(label, url, method, response.status, startTime);
   if (!response.ok) throw new Error("Server answered " + response.status);
   return response;
 }
@@ -89,7 +69,7 @@ function loadSection(section) {
 
 async function fillSection(section) {
   try {
-    const response = await request(section.dataset.title + " section", "pages/" + section.id + ".html", { cache: "no-cache" });
+    const response = await request("pages/" + section.id + ".html", { cache: "no-cache" });
     section.innerHTML = await response.text();    // safe here: these files are my own
   } catch (error) {
     section.replaceChildren(
@@ -154,7 +134,7 @@ function setUpTiles() {
 }
 
 function showInterest(chosen) {
-  get("interest-hint").hidden = true;
+  get("interest-text").classList.add("open");     // makes room for the text
   get("tiles").querySelectorAll("button").forEach(tile => {
     tile.setAttribute("aria-expanded", String(tile === chosen));
     get(tile.dataset.text).hidden = tile !== chosen;
@@ -166,7 +146,6 @@ function showInterest(chosen) {
 
 function loadSkills() {
   const url = "data/skills.json";
-  const startTime = performance.now();
 
   // The Promise lets goToHash() wait until the skills are on the page.
   return new Promise(done => {
@@ -176,7 +155,6 @@ function loadSkills() {
 
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;   // 4 means the reply has fully arrived
-      logRequest("Skills", url, "GET", xhr.status, startTime);
       if (xhr.status === 200) {
         showSkills(JSON.parse(xhr.responseText));
       } else {
@@ -212,7 +190,7 @@ function showSkills(groups) {
 async function showSkillNote(skill, note) {
   let text = skill + ": " + note;
   try {
-    const response = await request("Projects using " + skill, "data/projects.json", { cache: "no-cache" });
+    const response = await request("data/projects.json", { cache: "no-cache" });
     const projects = await response.json();
     const names = projects.filter(project => project.tools.includes(skill)).map(project => project.title);
     if (names.length) text = skill + ": used in " + names.join(" and ") + ".";
@@ -229,7 +207,7 @@ async function showSkillNote(skill, note) {
 async function loadProjects() {
   let projects;
   try {
-    const response = await request("Projects", "data/projects.json", { cache: "no-cache" });
+    const response = await request("data/projects.json", { cache: "no-cache" });
     projects = await response.json();
   } catch (error) {
     get("project-list").replaceChildren(make("p", "The projects could not be loaded. Please refresh the page."));
@@ -289,7 +267,7 @@ get("next-project").addEventListener("click", () => {
 async function loadRepos() {
   let items = [];
   try {
-    const response = await request("GitHub repositories",
+    const response = await request(
       "https://api.github.com/users/" + GITHUB_USER + "/repos?sort=pushed&per_page=20");
     const repos = await response.json();
     // "project" is Roots and Riddles, which already has its own line in the list.
@@ -321,7 +299,7 @@ async function sendQuestion(event) {
   message.textContent = "";
 
   try {
-    const response = await request("Your question", "https://formsubmit.co/ajax/" + MY_EMAIL, {
+    const response = await request("https://formsubmit.co/ajax/" + MY_EMAIL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(Object.fromEntries(new FormData(form)))
@@ -348,16 +326,6 @@ get("menu-button").addEventListener("click", () => get("menu-box").showModal());
 
 get("menu").addEventListener("click", event => {
   if (event.target.hash) get("menu-box").close();   // a heading was chosen
-});
-
-get("log-button").addEventListener("click", () => {
-  get("menu-box").close();
-  get("log-box").showModal();
-});
-
-get("clear-log").addEventListener("click", () => {
-  get("ajax-log").replaceChildren();
-  get("log-count").textContent = "0";
 });
 
 document.querySelectorAll("dialog").forEach(box => {
