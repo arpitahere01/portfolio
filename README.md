@@ -1,10 +1,12 @@
 Arpita Rimal | Portfolio
-My personal portfolio
-Live site: https://rimalarpita.com.np
+<br> My personal portfolio
+<br>Live site: https://rimalarpita.com.np
+
+
 
 What's on it
-About me, with my interests: reading, music, writing and watching series
-Education
+<br>About me, with my interests: reading, music, writing and watching series
+<br>Education
 Skills: choose one to see which projects used it
 Projects: filter them and open one for its details, plus my latest GitHub repositories
 Beyond study: event hosting and communities
