@@ -11,7 +11,7 @@ My personal portfolio, made for the Internet and Intranet course at Khwopa Colle
 - **Skills**: choose one to see which projects used it
 - **Projects**: filter them and open one for its details, plus my latest GitHub repositories
 - **Beyond study**: event hosting and communities
-- **Contact**: my links, my resume and a form for any queries
+- **Contact**: my links and a form for any queries
 
 ## Built with
 
