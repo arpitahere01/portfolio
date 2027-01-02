@@ -1,6 +1,5 @@
 Arpita Rimal | Portfolio
-My personal portfolio, made for the Internet and Intranet course at Khwopa College of Engineering.
-
+My personal portfolio
 Live site: https://rimalarpita.com.np
 
 What's on it
