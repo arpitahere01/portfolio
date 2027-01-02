@@ -5,7 +5,7 @@
 //   2. loadSkills()    GET   data/skills.json       using XMLHttpRequest
 //   3. loadProjects()  GET   data/projects.json     using fetch()
 //   4. loadRepos()     GET   GitHub's public API    using fetch()
-//   5. sendQuestion()  POST  FormSubmit             using fetch()
+//   5. sendQuestion()  POST  Web3Forms              using fetch()
 
 const MY_EMAIL = "rimalarpita19@gmail.com";
 const GITHUB_USER = "arpitahere01";
@@ -299,20 +299,20 @@ async function sendQuestion(event) {
   message.textContent = "";
 
   try {
-    const response = await request("https://formsubmit.co/ajax/" + MY_EMAIL, {
+    const response = await request("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(Object.fromEntries(new FormData(form)))
     });
     const result = await response.json();
-    if (String(result.success) !== "true") throw new Error(result.message);
+    if (String(result.success) !== "true") throw new Error(result.message || "no reason given");
     message.className = "good";
     message.textContent = "Thank you. Your question has been sent to my email.";
     form.reset();
   } catch (error) {
     // The typed question stays in the form, so nothing is lost.
     message.className = "error";
-    message.textContent = "Your question was not sent. Please try again, or email me at " + MY_EMAIL + ".";
+    message.textContent = "Your question was not sent (" + error.message + "). Please try again, or email me at " + MY_EMAIL + ".";
   }
 
   button.disabled = false;
